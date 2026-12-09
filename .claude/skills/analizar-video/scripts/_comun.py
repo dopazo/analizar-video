@@ -33,8 +33,9 @@ def carpeta_analisis(media: Path) -> Path:
     ser visible para el modo batch, que si no lo tomaria como un input mas y
     transcribiria dos veces el mismo contenido.
 
-    El sufijo evita chocar con una carpeta que ya se llame como el video, y
-    distingue reunion.mp4 de reunion.mov.
+    El sufijo evita chocar con una carpeta que ya se llame como el video. El
+    nombre no incluye la extension: reunion.mp4 y reunion.mov del mismo
+    directorio comparten reunion_analisis/.
     """
     return media.parent / f"{media.stem}{SUFIJO_ANALISIS}"
 

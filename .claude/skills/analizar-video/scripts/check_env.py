@@ -46,6 +46,11 @@ VRAM_TIERS = [
 
 CPU_FALLBACK = ("small", "int8")
 
+# VRAM libre (MiB) bajo la cual el modelo no cabe. No es el umbral recomendado:
+# sirve para ofrecer uno ya descargado aunque sea mas grande (y mas lento) que
+# el sugerido. turbo: ~2,4 GB medidos; large-v3: ~4,5-5 GB en float16.
+VRAM_MINIMA = {"large-v3": 5000, "large-v3-turbo": 2600, "medium": 2000}
+
 # Medido: ~650 MiB de pico diarizando 35 min en modo offline. Con margen.
 DIAR_VRAM_MIB = 1000
 # Deben calzar con el bloque PEP 723 de diarizar.py: torch del indice cu130,
@@ -222,7 +227,8 @@ def suggest(gpu: dict, cuda_libs: bool | None, descargados: dict[str, int]) -> d
     # SKILL.md pide preferir un modelo ya descargado; el script tiene el dato,
     # asi que lo hace cumplir en vez de dejarlo como sugerencia en prosa.
     if descargados and elegido not in descargados:
-        alternativa = next((m for _, m, _ in VRAM_TIERS if m in descargados), None)
+        alternativa = next((m for _, m, _ in VRAM_TIERS if m in descargados
+                            and (libre is None or libre >= VRAM_MINIMA[m])), None)
         if alternativa:
             motivo += (f" {elegido} no esta descargado ({MODEL_SIZES_MB[elegido]} MB); "
                        f"se sugiere {alternativa}, que ya esta.")

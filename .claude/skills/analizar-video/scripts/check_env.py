@@ -282,7 +282,7 @@ def collect() -> dict:
         else:
             report["warnings"].append(
                 "Faltan dependencias de Python: " + ", ".join(missing_py) +
-                ". Instalar con: pip install " + " ".join(missing_py) +
+                ". Instalar con: pip install " + " ".join(missing_py) + ' "av<19"' +
                 "  (o instalar uv, que las resuelve solo al correr los scripts).")
 
     if cuda_libs is False:

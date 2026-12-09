@@ -1,6 +1,7 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["faster-whisper>=1.2.1", "ctranslate2>=4.9.1"]
+# # av 19 quito un argumento que faster-whisper 1.2.1 usa al abrir el audio.
+# dependencies = ["faster-whisper>=1.2.1", "ctranslate2>=4.9.1", "av<19"]
 # ///
 """Transcribe video/audio local con faster-whisper.
 

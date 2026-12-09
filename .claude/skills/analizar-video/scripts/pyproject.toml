@@ -5,6 +5,8 @@ description = "Scripts de transcripcion y extraccion de frames para la skill ana
 requires-python = ">=3.9"
 dependencies = [
     "faster-whisper>=1.2.1",
+    # av 19 quito un argumento que faster-whisper 1.2.1 usa al abrir el audio.
+    "av<19",
 ]
 
 [project.optional-dependencies]

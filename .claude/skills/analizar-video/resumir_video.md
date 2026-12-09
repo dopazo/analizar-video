@@ -10,7 +10,8 @@ Las estructuras de abajo son **guías, no plantillas rígidas**. Adapta el foco 
 el nivel de detalle a lo que el usuario diga del video y a lo que indique el
 `contexto_video.md`. Si el usuario avisa que es un paso a paso, el resumen debe
 parecerse a un manual; si es una discusión de alcance, a un acta de decisiones.
-Ante la duda, pregunta qué le sirve más antes de escribir uno largo.
+Si el tipo no queda claro, decídelo por el transcript, sin detener el recorrido,
+y di en el mensaje final qué enfoque usaste.
 
 ## Transversal a todos los tipos
 
@@ -31,8 +32,8 @@ Ante la duda, pregunta qué le sirve más antes de escribir uno largo.
 - **Glosario emergente**: si aparecen siglas o términos que no estaban en el
   `contexto_video.md`, lístalos al final para ir enriqueciendo el glosario del
   proyecto.
-- Si el transcript tiene términos del glosario mal transcritos, ofrece corregir
-  antes de resumir (paso 3 de la ruta canónica).
+- **Corrige antes de resumir** (paso 3 de la ruta canónica): el resumen se
+  escribe sobre la versión con los términos y nombres ya confirmados.
 - **Mira algunos frames antes de escribir**, sin preguntar: es parte de resumir,
   no un extra opcional. Un sondeo ralo de 3 a 6 capturas
   repartidas por el video basta para saber si hubo pantalla compartida, una demo
@@ -76,11 +77,10 @@ El objetivo es que alguien pueda reproducir el proceso sin ver el video.
 
 ## Índice de temas (distinto de un resumen)
 
-Bajo demanda, o cuando el usuario acepta armarlo antes de abrir el visor (ver
-SKILL.md). Es una tabla de capítulos —tema y timestamp de inicio— para navegar
-videos largos y ubicar dónde extraer un frame. Se guarda en
-`<video>_analisis/<video>_indice_yymmdd_hhmmss.md`. No lo generes
-automáticamente junto con el resumen.
+**Se genera junto con el resumen**, sin preguntar y sin importar cuánto dure la
+grabación, y también bajo demanda. Es una tabla de capítulos —tema y timestamp
+de inicio— para navegar el video y ubicar dónde extraer un frame.
+Se guarda aparte, en `<video>_analisis/<video>_indice_yymmdd_hhmmss.md`.
 
 Formato: una línea por capítulo, con el inicio como `[HH:MM:SS]` y el tema en
 pocas palabras. El visor convierte **cada línea con timestamp** en un capítulo

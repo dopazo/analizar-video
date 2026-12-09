@@ -11,26 +11,43 @@ alcanza, y como sondeo ralo antes de resumir o explicar un video. Los artefactos
 
 ## Ruta canónica
 
-El usuario normalmente no sabe todo lo que la skill puede hacer. Al terminar
-cada paso, **ofrece el siguiente en una línea y espera confirmación**. Nunca
-encadenes pasos por tu cuenta.
+Quien entrega una grabación para transcribir o resumir casi siempre quiere el
+recorrido completo. **Anúncialo al inicio y ejecútalo de corrido**, sin
+preguntar si quiere el paso siguiente. Detente solo cuando necesites algo que
+únicamente el usuario sabe o puede autorizar.
 
-| # | Paso | Cuándo ofrecerlo |
+| # | Paso | Cómo |
 |---|---|---|
-| 0 | **Contexto/glosario** | Antes de transcribir. Si no hay `contexto_video.md`, **pregúntale al usuario** (ver abajo); no lo saltes |
-| 1 | **Verificar entorno** (`check_env.py`) | Primera corrida, o si algo falla. Si ya está listo, no molestar |
+| 0 | **Verificar entorno** (`check_env.py`) | Primera corrida, o si algo falla. Si ya está listo, no molestar |
+| 1 | **Mensaje inicial** | Dice lo que vas a hacer y junta las preguntas (ver abajo) |
 | 2 | **Transcribir** (`transcribe.py`) | Siempre, salvo que ya exista transcripción reutilizable |
-| 2b | **Diarizar** (`diarizar.py`) | Reuniones con varias personas, si el usuario quiere saber quién dijo qué. Requiere haber transcrito con `--words` |
-| 3 | **Corregir términos y nombrar hablantes** | Siempre después de transcribir: corre `revisar_terminos.py` y revisa la tabla. Si hubo diarización, en el mismo paso se proponen nombres para `speaker_N` (ver abajo) |
-| 4 | **Responder / resumir** | Según lo pedido. Resumir o explicar incluye el **sondeo visual** (ver abajo), no es un paso aparte. Al resumir, mencionar que queda un `.md` en `<video>_analisis/` |
-| 5 | **Índice de temas** | En videos largos, donde navegar el transcript se vuelve incómodo, y **siempre antes de abrir el visor si aún no hay índice** (ver "Antes de abrir el visor") |
+| 2b | **Diarizar** (`diarizar.py`) | Si conversan varias personas. Requiere haber transcrito con `--words` |
+| 3 | **Corregir términos y nombrar hablantes** | Corre `revisar_terminos.py` y revisa la tabla. **Detente** a confirmar correcciones y nombres de `speaker_N`, todo en una sola pausa. Sin nada que confirmar, sigue |
+| 4 | **Resumir** | Incluye el **sondeo visual** (ver abajo). Queda un `.md` en `<video>_analisis/` |
+| 5 | **Índice de temas** | Junto con el resumen, también en grabaciones cortas |
 | 6 | **Frames de apoyo** | Si la pregunta toca contenido visual, o si un walkthrough gana con capturas |
-| 7 | **Visor** (`visor.py`) | **Al cerrar**: cuando ya se respondió lo que el usuario pedía (y hay resumen o índice, si se pidieron), ofrécelo una vez como último paso. También si pide ver o revisar la grabación. Si no hay índice, la oferta incluye armarlo primero |
+| 7 | **Visor** (`visor.py`) | **Al cerrar**, ofrécelo una vez como último paso. También si pide ver o revisar la grabación |
 
-Reglas para que la guía no sea ruido: **una sugerencia a la vez**; no repetir
-una que el usuario ya declinó en la sesión; la primera vez sobre un video se
-puede anticipar el mapa completo en dos o tres líneas, después solo el paso
-siguiente.
+**Mensaje inicial.** Antes de escribirlo, revisa qué hay: transcripción y otros
+archivos en `<video>_analisis/`, y `contexto_video.md` (ver "Antes de
+transcribir"). Anuncia solo lo que falte. Un solo mensaje, con lo que aplique:
+
+> Voy a transcribir la grabación, corregir nombres y términos, y dejar un
+> resumen con índice de temas. Si conversan varias personas, también identifico
+> quién habla. Solo me detendré para confirmar contigo las correcciones.
+>
+> Antes de empezar: ¿de qué es el video? ¿Qué nombres propios, siglas o jerga
+> van a aparecer? ¿Habla más de una persona? Si es así, ¿quiénes participan?
+
+Agrega las descargas que necesiten permiso (modelo de Whisper, diarización) y el
+tiempo estimado si el video es largo. No preguntes lo que ya sepas por el pedido
+o por `contexto_video.md`; si no queda nada que preguntar ni autorizar, anuncia
+lo que harás y empieza.
+
+**Pedidos acotados.** Si el usuario pide algo puntual ("solo transcribe", "¿qué
+se dijo sobre los plazos?"), haz eso y lo que haga falta para lograrlo, no el
+recorrido completo. En los mensajes finales, no repitas una oferta que ya
+declinó en la sesión.
 
 ## Antes de transcribir
 
@@ -45,24 +62,25 @@ siguiente.
    de dominio; nada de prosa descriptiva) para pasarlo como `--initial-prompt`.
    El límite de Whisper son ~224 tokens.
 
-   **Si no existe, pregúntale al usuario antes de transcribir.** No hace falta
-   que tenga el archivo: siempre sabe algo del video, y con tres respuestas
-   alcanza para armar el `--initial-prompt`:
-
-   > ¿De qué es el video? ¿Qué nombres propios (personas, empresas, productos) y
-   > siglas van a aparecer? ¿Alguna herramienta o jerga técnica?
+   **Si no existe, pregúntale al usuario antes de transcribir**, en el mensaje
+   inicial. No hace falta que tenga el archivo: siempre sabe algo del video
+   (tema, personas, empresas, productos, siglas, herramientas), y con eso
+   alcanza para armar el `--initial-prompt`.
 
    No inventes el `--initial-prompt` a ciegas desde el nombre del archivo: un
    glosario incompleto deja pasar errores sistemáticos que después hay que
-   corregir a mano. Al terminar, ofrece guardar lo respondido como
+   corregir a mano. En el mensaje final, ofrece guardar lo respondido como
    `contexto_video.md` junto al video, con `references/formato_contexto.md` como
    base — el archivo es el subproducto, no el requisito.
-3. **¿Es una reunión con varias personas?** Transcribe con `--words`: deja los
-   tiempos por palabra que necesita la diarización (paso 2b) y cuesta poco. Sin
-   eso, diarizar después obliga a re-transcribir.
+3. **Transcribe siempre con `--words`**, sea o no una reunión. El `.txt` por
+   líneas se sigue generando (con los tiempos de línea ajustados a las
+   palabras) y además queda `_palabras.jsonl`, con los tiempos por palabra: el
+   visor lo usa para resaltar la palabra que suena y la diarización (paso 2b)
+   lo necesita. Sin él, tener cualquiera de las dos después obliga a
+   re-transcribir.
 4. **Avisa el tiempo estimado** en videos largos y **lanza la corrida en
-   background**: en CPU una hora de audio puede tomar 10-20 minutos. Avisa al
-   terminar.
+   background**: en CPU una hora de audio puede tomar 10-20 minutos. Al
+   terminar, sigue con el paso siguiente sin esperar al usuario.
 
 ## Comandos
 
@@ -77,12 +95,12 @@ PEP 723 en cada script); si el usuario prefiere su propio entorno,
 uv run scripts/check_env.py --json
 
 # Transcribir (--model/--device: usar lo que sugiere check_env.py)
-uv run scripts/transcribe.py reunion.mp4 --model large-v3-turbo \
+uv run scripts/transcribe.py reunion.mp4 --model large-v3-turbo --words \
   --initial-prompt "Proyecto Acme. Participantes: Ana, Luis. Términos: dbt, BigQuery, ETL, SKU."
 
 # Otros idiomas, silencios largos, carpeta completa
-uv run scripts/transcribe.py demo.mp4 --language en --use-vad
-uv run scripts/transcribe.py ./sesiones/            # batch secuencial, tolera errores
+uv run scripts/transcribe.py demo.mp4 --words --language en --use-vad
+uv run scripts/transcribe.py ./sesiones/ --words    # batch secuencial, tolera errores
 
 # Frames: empezar por el punto exacto
 uv run scripts/extract_frame.py reunion.mp4 --at 00:12:34
@@ -118,7 +136,8 @@ Por eso conviene ofrecer el visor al final, cuando ya está todo escrito:
 > ¿Quieres abrirlo en el visor? Video y transcripción sincronizados, con el
 > resumen y el índice en pestañas.
 
-**Antes de abrir el visor: proponer el índice.** Busca
+**Si no hay índice, proponlo antes de abrir el visor.** Pasa con
+transcripciones anteriores o cuando el usuario pidió algo acotado. Busca
 `<video>_analisis/<video>_indice_*.md`. Si no hay, el visor abre sin capítulos:
 la barra es una sola franja y no hay pestaña Índice. El usuario no sabe qué
 trae la grabación más allá de lo que ya leyó, y justo el índice es lo que le da
@@ -134,8 +153,7 @@ las dos salidas:
 Si acepta, escribe el índice (formato en `resumir_video.md`) y recién entonces
 lanza el visor. Si prefiere abrirlo así, ábrelo sin insistir y no vuelvas a
 proponerlo en la sesión. Si el visor ya está abierto cuando armas el índice,
-basta con que el usuario pulse el botón de recargar. No hace falta proponerlo
-en grabaciones de pocos minutos (menos de ~5), donde no hay temas que separar.
+basta con que el usuario pulse el botón de recargar.
 
 Lánzalo **en background** y entrégale al usuario la URL que imprime. Se abre
 en una **ventana propia** (el modo app de Edge, Chrome o Brave: sin pestañas ni
@@ -190,7 +208,7 @@ comando:
 
 ```bash
 uv run --with nvidia-cublas-cu12 --with "nvidia-cudnn-cu12>=9,<10" \
-  scripts/transcribe.py reunion.mp4 --model large-v3-turbo
+  scripts/transcribe.py reunion.mp4 --model large-v3-turbo --words
 ```
 
 Si el modelo entra en bucle repitiendo la misma frase (audio con música o
@@ -215,7 +233,7 @@ Genera `<video>_diarizacion.json` (los tramos, se reutiliza) y
 cuánto habló cada uno y sus líneas más largas con timestamp: con eso se les pone
 nombre en el paso 3.
 
-**Primera corrida: pide permiso antes.** Descarga ~3 GB (torch con CUDA,
+**Primera corrida: pide permiso antes**, en el mensaje inicial. Descarga ~3 GB (torch con CUDA,
 transformers y el modelo) a la caché de uv y de Hugging Face. `check_env.py`
 dice si ya está todo (`diarizacion.listo`) y cuánto falta bajar. Torch viene
 con CUDA 13.0, que pide un driver NVIDIA 580 o más nuevo: con uno anterior
@@ -231,8 +249,8 @@ antes.
 Los nombres reales se resuelven junto con la corrección de términos y quedan
 solo en `_hablantes_corregido.txt`; `_hablantes.txt` no se toca.
 
-1. **Pide la lista de participantes** si no está en `contexto_video.md`, con
-   cualquier pista útil (quién expuso, quién habló más).
+1. **Usa la lista de participantes** de `contexto_video.md` o de la respuesta al
+   mensaje inicial. Si no la hay, propón nombres solo desde la evidencia.
 2. **Junta evidencia por hablante**: a partir de las líneas que imprime
    `diarizar.py`, busca en la transcripción saludos o menciones ("gracias,
    Robert") y, en Meet/Zoom/Teams, **extrae un frame** en una línea larga de
@@ -285,8 +303,7 @@ del contenido.
 
 - **Cuándo**: una sola vez, después de transcribir y antes de redactar. Es parte
   del trabajo de resumir, no un paso que se ofrece: hazlo sin preguntar, igual
-  que leer el transcript. La regla de no encadenar pasos aplica entre pasos de
-  la ruta, no dentro de uno.
+  que leer el transcript.
 - **Cuánto**: un muestreo ralo, del orden de 3 a 6 frames repartidos a lo largo
   del video, apuntando a los tramos que el transcript marca como importantes
   (una demo, un "miren esto", un cambio de tema). No es un barrido.
@@ -320,9 +337,9 @@ tramo): decide según la pregunta, el largo del archivo y el contexto disponible
   `[00:04:42]-[00:05:10]`. Es un formato parseable: se apunta a que un
   reproductor pueda convertir cada marca en un salto al segundo exacto, así que
   no lo varíes por estética.
-- **El `.txt` crudo nunca se modifica.** Si detectas términos del glosario mal
-  transcritos, *ofrece* generar
-  `<video>_transcripcion_yymmdd_hhmmss_corregido.txt`; no lo apliques solo.
+- **El `.txt` crudo nunca se modifica.** Las correcciones van a
+  `<video>_transcripcion_yymmdd_hhmmss_corregido.txt` (o `_hablantes_corregido`),
+  y solo las que el usuario confirmó.
 - **Nada destructivo sin confirmación**: no instalar dependencias, no borrar
   frames, no sobreescribir corridas previas.
 - **No descargues modelos sin permiso.** Los pesos van de 75 MB a 3 GB, se
@@ -364,6 +381,6 @@ un segmento por línea, `[HH:MM:SS.mmm] texto`. En `_hablantes*.txt`:
 
 ## Referencias
 
-- `resumir_video.md` — estructuras de resumen por tipo de video. **Léelo solo
-  cuando la tarea sea resumir o armar un acta.**
+- `resumir_video.md` — estructuras de resumen por tipo de video y formato del
+  índice. **Léelo antes de resumir, armar un acta o un índice** (pasos 4 y 5).
 - `references/formato_contexto.md` — plantilla del archivo de contexto/glosario.

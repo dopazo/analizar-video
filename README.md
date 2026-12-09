@@ -74,9 +74,11 @@ sistema, y sin permisos de administrador, está en [Requisitos](#requisitos) y
 > transcribe toda la carpeta de sesiones del levantamiento
 ```
 
-Tu agente te va ofreciendo el siguiente paso de a uno —glosario, corrección de
-términos, índice de temas, frames— para que no tengas que conocer de antemano
-todo lo que la skill sabe hacer.
+Al pedirle que transcriba o resuma, tu agente te dice de entrada lo que va a
+hacer: transcribir, identificar quién habla si es una conversación, corregir
+términos, resumir y armar el índice de temas. Solo se detiene cuando necesita
+algo de ti (contexto, permiso para descargar, confirmar correcciones y nombres).
+Si pides algo puntual, hace solo eso.
 
 ## Capacidades
 
@@ -307,7 +309,7 @@ GPU de verdad:
 ```bash
 # con uv, por corrida
 uv run --with nvidia-cublas-cu12 --with "nvidia-cudnn-cu12>=9,<10" \
-  .claude/skills/analizar-video/scripts/transcribe.py reunion.mp4
+  .claude/skills/analizar-video/scripts/transcribe.py reunion.mp4 --words
 
 # o en tu propio entorno de Python
 pip install nvidia-cublas-cu12 "nvidia-cudnn-cu12>=9,<10"
@@ -412,12 +414,11 @@ Resto de los scripts:
 SKILL=.claude/skills/analizar-video
 
 uv run $SKILL/scripts/check_env.py --json
-uv run $SKILL/scripts/transcribe.py reunion.mp4 --model large-v3-turbo
-uv run $SKILL/scripts/transcribe.py ./sesiones/            # batch secuencial
+uv run $SKILL/scripts/transcribe.py reunion.mp4 --model large-v3-turbo --words
+uv run $SKILL/scripts/transcribe.py ./sesiones/ --words    # batch secuencial
 uv run $SKILL/scripts/extract_frame.py reunion.mp4 --at 00:12:34
 
-# Quién habla: transcribir con --words y luego diarizar
-uv run $SKILL/scripts/transcribe.py reunion.mp4 --words
+# Quién habla (usa el _palabras.jsonl que deja --words)
 uv run $SKILL/scripts/diarizar.py reunion.mp4   --palabras reunion_analisis/reunion_transcripcion_*_palabras.jsonl
 
 # Candidatos a término mal transcrito

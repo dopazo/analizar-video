@@ -7,6 +7,7 @@
     uv run scripts/visor.py reunion.mp4              # ventana propia (modo app)
     uv run scripts/visor.py reunion.mp4 --navegador  # pestaña del navegador
     uv run scripts/visor.py reunion.mp4 --no-open    # solo imprime la URL
+    uv run scripts/visor.py reunion_analisis/        # el video de esa carpeta
 
 Por defecto se abre en una ventana propia, sin pestañas ni barra de direcciones:
 el modo app (--app=URL) de un navegador Chromium (Edge, Chrome, Brave,
@@ -53,7 +54,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _comun import AUDIO_EXTS, carpeta_analisis  # noqa: E402
+from _comun import (  # noqa: E402
+    AUDIO_EXTS, carpeta_analisis, crear_lanzador, media_de_carpeta,
+)
 
 UI_DIR = Path(__file__).resolve().parent.parent / "visor"
 
@@ -747,7 +750,7 @@ class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("input", help="Video o audio")
+    ap.add_argument("input", help="Video o audio, o su carpeta <video>_analisis/")
     ap.add_argument("--port", type=int, default=4810)
     ap.add_argument("--no-open", action="store_true", help="No abrir nada: solo imprime la URL")
     ap.add_argument("--navegador", action="store_true",
@@ -758,11 +761,27 @@ def main() -> int:
     args = ap.parse_args()
 
     media = Path(args.input).resolve()
+    desde_carpeta = media.is_dir()  # así llama el lanzador de doble clic
+    if desde_carpeta:
+        candidatos = media_de_carpeta(media)
+        if len(candidatos) != 1:
+            if candidatos:
+                log(f"Hay varios archivos para {media.name}: "
+                    f"{', '.join(p.name for p in candidatos)}. Abre uno con visor.py <archivo>.")
+            else:
+                log(f"No hay un video o audio para la carpeta {media.name}. Debe llamarse "
+                    "<video>_analisis y estar junto al video.")
+            return 2
+        media = candidatos[0]
     if not media.is_file():
         log(f"No existe: {media}")
         return 2
 
     Handler.media = preparar_media(media)
+    # No se reescribe cuando es el propio lanzador el que está corriendo: cmd.exe
+    # lee el .cmd a medida que lo ejecuta.
+    if not desde_carpeta and carpeta_analisis(media).is_dir():
+        crear_lanzador(carpeta_analisis(media))
     Handler.original = media
     Handler.total = duracion(Handler.media)
     if media.suffix.lower() not in AUDIO_EXTS:

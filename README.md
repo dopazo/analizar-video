@@ -153,6 +153,16 @@ para que la barra llegue partida en capítulos. El servidor se apaga solo al cer
 procesos corriendo por detrás. Todo local, sin instalar nada más: la interfaz
 viaja compilada dentro de la skill.
 
+**Abrir el visor sin el agente.** Cada carpeta `<video>_analisis/` recibe un
+lanzador: `abrir_visor.cmd` en Windows, `abrir_visor.command` en macOS y
+`abrir_visor.sh` en Linux. En Windows y macOS basta con doble clic; en Linux
+depende del explorador de archivos (en GNOME, clic derecho y "Ejecutar como
+programa"). Solo está probado en Windows. Se crea al transcribir o al abrir el
+visor sobre el video. Para una transcripción antigua, copia el lanzador de otra
+carpeta `_analisis/` (sirve sin cambios), o la plantilla desde `scripts/` de la
+skill, ajustando la línea `SKILL` si no la instalaste en tu carpeta de usuario.
+El video debe seguir junto a su carpeta.
+
 ![Pestaña Resumen del visor: el acta con sus timestamps como enlaces al video](docs/visor_resumen.png)
 
 **Re-transcribir solo un tramo dudoso.** Cuando una frase queda incomprensible,
@@ -182,6 +192,7 @@ reunion_analisis/
 ├── reunion_resumen_yymmdd_hhmmss.md
 ├── reunion_indice_yymmdd_hhmmss.md
 ├── reunion_audio.m4a                        # caché de audio, se reutiliza
+├── abrir_visor.cmd                          # doble clic: abre el visor
 └── frames/
     └── frame_HH-MM-SS.mmm.png
 ```
@@ -447,6 +458,7 @@ analizar-video/                        # el repo
     │   ├── revisar_terminos.py
     │   ├── diarizar.py                # quién habla (Nemotron)
     │   ├── visor.py                   # servidor local del visor, solo stdlib
+    │   ├── abrir_visor.cmd / .sh      # plantillas del lanzador de doble clic
     │   ├── _comun.py                  # piezas compartidas, solo stdlib
     │   └── pyproject.toml
     ├── visor/                         # UI del visor ya compilada (no editar a mano)

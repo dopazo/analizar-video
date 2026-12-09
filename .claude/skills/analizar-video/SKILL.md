@@ -173,6 +173,13 @@ uv run scripts/visor.py reunion.mp4 --navegador  # pestaña del navegador
 uv run scripts/visor.py reunion.mp4 --no-open    # solo imprime la URL
 ```
 
+**Abrirlo sin el agente.** `transcribe.py` y `visor.py` dejan en
+`<video>_analisis/` un lanzador (`abrir_visor.cmd` en Windows,
+`abrir_visor.command` en macOS, `abrir_visor.sh` en Linux) que abre ese video.
+Menciónalo en el mensaje final. Si falta o la skill cambió de lugar, vuelve a
+abrir el visor sobre el video y se reescribe. Las plantillas están en
+`scripts/`.
+
 Solo usa la librería estándar y la UI ya compilada en `visor/`. Si el formato no
 se reproduce en el navegador (`.mkv`, `.avi`...), lo remuxea una vez a
 `<video>_analisis/<video>_visor.mp4`.
@@ -368,6 +375,7 @@ reunion_analisis/
 ├── reunion_visor.mp4                        # solo si el formato no se reproducía en el navegador
 ├── reunion_miniaturas.jpg / .vtt           # vista previa de la barra del visor (caché)
 ├── reunion_notas.md                         # notas del usuario desde el visor (tecla N)
+├── abrir_visor.cmd                          # doble clic: abre el visor (.command / .sh)
 └── frames/
     └── frame_HH-MM-SS.mmm.png
 ```

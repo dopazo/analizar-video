@@ -3,6 +3,9 @@
 # diffs completos por cambio de CRLF/LF.
 * text=auto eol=lf
 
+# cmd.exe espera CRLF, tambien en el zip que se descarga de GitHub.
+*.cmd text eol=crlf
+
 # Binarios: git no debe tocarlos.
 *.png binary
 *.jpg binary

@@ -21,7 +21,7 @@ import traceback
 from pathlib import Path
 
 from _comun import (
-    AUDIO_EXTS, MEDIA_EXTS, MODEL_CHOICES, carpeta_analisis,
+    AUDIO_EXTS, MEDIA_EXTS, MODEL_CHOICES, carpeta_analisis, crear_lanzador,
     dirs_site_packages, escanear_modelos, fmt_ts, hay_ffmpeg, hay_gpu_nvidia,
     hf_cache_dir, log, parse_ts, peso_legible,
 )
@@ -154,7 +154,11 @@ def transcribe_one(model, media: Path, args, out_dir: Path) -> Path | None:
         if args.es_tramo:
             _volcar_a_stdout(segmentos, args.from_s or 0.0, total)
             return None
-        return _volcar_a_archivo(segmentos, media, args, out_dir, total)
+        txt = _volcar_a_archivo(segmentos, media, args, out_dir, total)
+        # Solo en <video>_analisis/: el lanzador deduce el video de su carpeta.
+        if out_dir.resolve() == carpeta_analisis(media).resolve():
+            crear_lanzador(out_dir)
+        return txt
     finally:
         if es_temporal:
             fuente.unlink(missing_ok=True)

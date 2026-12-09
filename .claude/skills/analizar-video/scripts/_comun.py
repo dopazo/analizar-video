@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
+import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 # --- Formatos de archivo -----------------------------------------------------
@@ -38,6 +41,55 @@ def carpeta_analisis(media: Path) -> Path:
     directorio comparten reunion_analisis/.
     """
     return media.parent / f"{media.stem}{SUFIJO_ANALISIS}"
+
+
+def media_de_carpeta(carpeta: Path) -> list[Path]:
+    """Lo inverso: los videos o audios que corresponden a <video>_analisis/.
+
+    Normalmente es uno. Pueden ser varios (reunion.mp4 y reunion.mov) o ninguno
+    (se movio la carpeta sin el video): decide quien llama.
+    """
+    if not carpeta.name.endswith(SUFIJO_ANALISIS):
+        return []
+    stem = carpeta.name[:-len(SUFIJO_ANALISIS)]
+    return sorted(p for p in carpeta.parent.iterdir()
+                  if p.is_file() and p.stem == stem and p.suffix.lower() in MEDIA_EXTS)
+
+
+# --- Lanzador del visor ------------------------------------------------------
+
+def crear_lanzador(carpeta: Path) -> Path | None:
+    """Deja en <video>_analisis/ el archivo que abre el visor con doble clic.
+
+    Copia la plantilla del sistema actual (abrir_visor.cmd o .sh, junto a este
+    modulo) y cambia solo la linea SKILL por la ubicacion real de la skill. Es
+    un extra: si no se puede escribir, se avisa y la corrida sigue.
+    """
+    skill = Path(__file__).resolve().parent.parent
+    if os.name == "nt":
+        plantilla = nombre = "abrir_visor.cmd"
+        patron, fin = r'^set "SKILL=.*$', "\r\n"
+        linea = 'set "SKILL=' + str(skill).replace("%", "%%") + '"'
+    else:
+        plantilla = "abrir_visor.sh"
+        # Finder solo ejecuta con doble clic los .command.
+        nombre = "abrir_visor.command" if sys.platform == "darwin" else plantilla
+        patron, fin = r"^SKILL=.*$", "\n"
+        linea = "SKILL=" + shlex.quote(str(skill))
+    destino = carpeta / nombre
+    try:
+        texto = (skill / "scripts" / plantilla).read_text(encoding="utf-8")
+        texto = re.sub(patron, lambda _: linea, texto, count=1, flags=re.M)
+        datos = texto.replace("\n", fin).encode("utf-8")
+        if not destino.is_file() or destino.read_bytes() != datos:
+            destino.write_bytes(datos)
+        if os.name != "nt":
+            destino.chmod(0o755)
+    except OSError as e:
+        print(f"AVISO: no se pudo crear {nombre} ({e}).", file=sys.stderr, flush=True)
+        return None
+    return destino
+
 
 # --- Modelos -----------------------------------------------------------------
 
